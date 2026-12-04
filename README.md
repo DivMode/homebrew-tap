@@ -1,6 +1,7 @@
 # DivMode Homebrew tap
 
 ```sh
+brew trust --tap divmode/tap   # Homebrew loads formulae only from taps you trust
 brew install divmode/tap/baredeck
 ```
 

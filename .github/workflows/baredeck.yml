@@ -121,6 +121,8 @@ jobs:
           if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
             eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
           fi
+          # Homebrew loads formulae only from official or trusted taps; users run the same.
+          brew trust --tap divmode/tap
           brew tap divmode/tap
           brew audit --formula divmode/tap/baredeck
           brew install divmode/tap/baredeck
