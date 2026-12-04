@@ -77,25 +77,28 @@ jobs:
               end
             end
 
-            # From v0.2.0 the macOS archives hold baredeck.app, and the command
-            # is the program inside it; earlier archives and Linux hold the
-            # bare program.
+            # From v0.2.0 the macOS archives hold the app (BareDeck.app from
+            # v0.2.1), and the command is the program inside it; earlier
+            # archives and Linux hold the bare program. The app keeps the name
+            # it has in the archive.
             def install
-              if File.directory?("baredeck.app")
-                prefix.install "baredeck.app"
-                bin.install_symlink prefix/"baredeck.app/Contents/MacOS/baredeck"
+              app = Dir["*.app"].first
+              if app
+                prefix.install app
+                bin.install_symlink prefix/app/"Contents/MacOS/baredeck"
               else
                 bin.install "baredeck"
               end
             end
 
             def caveats
-              return unless (opt_prefix/"baredeck.app").exist?
+              app = opt_prefix.glob("*.app").first
+              return unless app
 
               <<~EOS
                 Spotlight and Launchpad do not list a linked app. To find
-                baredeck there, copy it, again after each upgrade:
-                  ditto "#{opt_prefix}/baredeck.app" ~/Applications/baredeck.app
+                BareDeck there, copy it, again after each upgrade:
+                  ditto "#{app}" ~/Applications/#{File.basename(app)}
               EOS
             end
 
