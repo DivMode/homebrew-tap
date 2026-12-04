@@ -1,0 +1,128 @@
+name: baredeck
+
+# Writes Formula/baredeck.rb from the latest DivMode/baredeck release (its
+# binaries and sha256sums.txt), commits it with this repository's own token,
+# then installs and tests it on fresh macOS and Linux runners. Nothing
+# outside this repository can write here, and no secret is stored.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/baredeck.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: baredeck
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.formula.outputs.changed }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Formula from the latest release
+        id: formula
+        run: |
+          tag=$(gh release view --repo DivMode/baredeck --json tagName --jq .tagName)
+          version=${tag#v}
+          gh release download "$tag" --repo DivMode/baredeck --pattern sha256sums.txt --dir "$RUNNER_TEMP"
+          sum() {
+            local hash
+            hash=$(awk -v file="baredeck-$version-$1.tar.gz" '$2 == file { print $1 }' "$RUNNER_TEMP/sha256sums.txt")
+            [[ -n "$hash" ]] || { echo "no checksum for $1 in $tag" >&2; exit 1; }
+            echo "$hash"
+          }
+          url="https://github.com/DivMode/baredeck/releases/download/$tag/baredeck-$version"
+          mac_arm=$(sum aarch64-apple-darwin)
+          mac_intel=$(sum x86_64-apple-darwin)
+          linux_arm=$(sum aarch64-unknown-linux-gnu)
+          linux_intel=$(sum x86_64-unknown-linux-gnu)
+          mkdir -p Formula
+          cat > Formula/baredeck.rb <<EOF
+          # Written by .github/workflows/baredeck.yml from the $tag release; edit the workflow, not this file.
+          class Baredeck < Formula
+            desc "Live T3 Code state on a Stream Deck MK.2, and Studio, its editor"
+            homepage "https://github.com/DivMode/baredeck"
+            version "$version"
+            license any_of: ["MIT", "Apache-2.0"]
+
+            on_macos do
+              on_arm do
+                url "$url-aarch64-apple-darwin.tar.gz"
+                sha256 "$mac_arm"
+              end
+              on_intel do
+                url "$url-x86_64-apple-darwin.tar.gz"
+                sha256 "$mac_intel"
+              end
+            end
+
+            on_linux do
+              on_arm do
+                url "$url-aarch64-unknown-linux-gnu.tar.gz"
+                sha256 "$linux_arm"
+              end
+              on_intel do
+                url "$url-x86_64-unknown-linux-gnu.tar.gz"
+                sha256 "$linux_intel"
+              end
+            end
+
+            def install
+              bin.install "baredeck"
+            end
+
+            test do
+              assert_match version.to_s, shell_output("#{bin}/baredeck --version")
+            end
+          end
+          EOF
+          git add Formula/baredeck.rb
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "baredeck $version"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: update
+    if: needs.update.outputs.changed == 'true' || github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      # The Linux binary's runtime libraries: hidapi's libudev, and Studio's
+      # xkbcommon, X11, Wayland, fontconfig and Vulkan.
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: >
+          sudo apt-get update && sudo apt-get install --yes --no-install-recommends
+          libudev1 libxkbcommon0 libxkbcommon-x11-0 libxcb1 libx11-xcb1
+          libwayland-client0 libfontconfig1 libvulkan1
+      - name: Install and test from the tap
+        run: |
+          # Homebrew is on PATH on macOS runners; Ubuntu runners have it, off PATH.
+          if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          brew tap divmode/tap
+          brew audit --formula divmode/tap/baredeck
+          brew install divmode/tap/baredeck
+          brew test divmode/tap/baredeck
+          baredeck --help
