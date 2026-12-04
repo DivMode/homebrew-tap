@@ -1,6 +1,6 @@
 # Written by .github/workflows/baredeck.yml from the v0.1.0 release; edit the workflow, not this file.
 class Baredeck < Formula
-  desc "Live T3 Code state on a Stream Deck MK.2, and Studio, its editor"
+  desc "Live T3 Code state on a Stream Deck MK.2"
   homepage "https://github.com/DivMode/baredeck"
   license any_of: ["MIT", "Apache-2.0"]
 
@@ -26,8 +26,26 @@ class Baredeck < Formula
     end
   end
 
+  # From v0.2.0 the macOS archives hold baredeck.app, and the command
+  # is the program inside it; earlier archives and Linux hold the
+  # bare program.
   def install
-    bin.install "baredeck"
+    if File.directory?("baredeck.app")
+      prefix.install "baredeck.app"
+      bin.install_symlink prefix/"baredeck.app/Contents/MacOS/baredeck"
+    else
+      bin.install "baredeck"
+    end
+  end
+
+  def caveats
+    return unless (opt_prefix/"baredeck.app").exist?
+
+    <<~EOS
+      Spotlight and Launchpad do not list a linked app. To find
+      baredeck there, copy it, again after each upgrade:
+        ditto "#{opt_prefix}/baredeck.app" ~/Applications/baredeck.app
+    EOS
   end
 
   test do
