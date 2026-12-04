@@ -2,7 +2,6 @@
 class Baredeck < Formula
   desc "Live T3 Code state on a Stream Deck MK.2, and Studio, its editor"
   homepage "https://github.com/DivMode/baredeck"
-  version "0.1.0"
   license any_of: ["MIT", "Apache-2.0"]
 
   on_macos do
