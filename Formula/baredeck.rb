@@ -1,4 +1,4 @@
-# Written by .github/workflows/baredeck.yml from the v0.5.0 release; edit the workflow, not this file.
+# Written by .github/workflows/baredeck.yml from the v0.5.1 release; edit the workflow, not this file.
 class Baredeck < Formula
   desc "Live T3 Code state on a Stream Deck MK.2"
   homepage "https://github.com/DivMode/baredeck"
@@ -6,23 +6,23 @@ class Baredeck < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/DivMode/baredeck/releases/download/v0.5.0/baredeck-0.5.0-aarch64-apple-darwin.tar.gz"
-      sha256 "b1b09103aa81f503924c58607c5f15585d82efe0943c8747a0257b66e5f0a74e"
+      url "https://github.com/DivMode/baredeck/releases/download/v0.5.1/baredeck-0.5.1-aarch64-apple-darwin.tar.gz"
+      sha256 "01c8270adebb3a9799525f175fb8293592086bb426016fced494ab75c0dea577"
     end
     on_intel do
-      url "https://github.com/DivMode/baredeck/releases/download/v0.5.0/baredeck-0.5.0-x86_64-apple-darwin.tar.gz"
-      sha256 "297d79a255827d5e36e10ae85f4917a6b750b73bf75d50e11f9f2351c5049eb7"
+      url "https://github.com/DivMode/baredeck/releases/download/v0.5.1/baredeck-0.5.1-x86_64-apple-darwin.tar.gz"
+      sha256 "b368e75036590cc3ba5ef9259bcafd2994d861168406ace7d3b794bafeb7b0a8"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/DivMode/baredeck/releases/download/v0.5.0/baredeck-0.5.0-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "5ee33991c657252590dadd0b488ef7c7206fc6326ad72c2296df310471006ffb"
+      url "https://github.com/DivMode/baredeck/releases/download/v0.5.1/baredeck-0.5.1-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "8d6d907549e45e6895201afaec670857fe3c92a16dd597eb790d071a97d94d74"
     end
     on_intel do
-      url "https://github.com/DivMode/baredeck/releases/download/v0.5.0/baredeck-0.5.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "fb3eef48bf675298cd006b79f82b51b68db63d5429c855edafb516622d21ccf3"
+      url "https://github.com/DivMode/baredeck/releases/download/v0.5.1/baredeck-0.5.1-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "a366d03a96093512de0baa53ce802acf8122019b987cb753434c029eb2220d73"
     end
   end
 
