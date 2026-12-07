@@ -100,13 +100,15 @@ jobs:
               disable! date: "2026-12-06", because: "is a cask on macOS", replacement_cask: "divmode/tap/baredeck"
             end
 
-            on_arm do
-              url "$url-aarch64-unknown-linux-gnu.tar.gz"
-              sha256 "$linux_arm"
-            end
-            on_intel do
-              url "$url-x86_64-unknown-linux-gnu.tar.gz"
-              sha256 "$linux_intel"
+            on_linux do
+              on_arm do
+                url "$url-aarch64-unknown-linux-gnu.tar.gz"
+                sha256 "$linux_arm"
+              end
+              on_intel do
+                url "$url-x86_64-unknown-linux-gnu.tar.gz"
+                sha256 "$linux_intel"
+              end
             end
 
             def install
