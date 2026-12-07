@@ -93,11 +93,20 @@ jobs:
             homepage "https://github.com/DivMode/baredeck"
             license any_of: ["MIT", "Apache-2.0"]
 
-            depends_on :linux
-
-            # A macOS install from before the cask is told where BareDeck went.
+            # On macOS the formula is disabled, so an install from before the cask is
+            # told where BareDeck went. It keeps the macOS archives because Homebrew
+            # loads a formula for every system and refuses one without a url.
             on_macos do
               disable! date: "2026-12-06", because: "is a cask on macOS", replacement_cask: "divmode/tap/baredeck"
+
+              on_arm do
+                url "$url-aarch64-apple-darwin.tar.gz"
+                sha256 "$mac_arm"
+              end
+              on_intel do
+                url "$url-x86_64-apple-darwin.tar.gz"
+                sha256 "$mac_intel"
+              end
             end
 
             on_linux do
