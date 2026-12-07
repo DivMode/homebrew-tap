@@ -72,7 +72,8 @@ jobs:
 
             depends_on :macos
 
-            app "BareDeck.app"
+            # The archive holds one folder, baredeck-<version>-<target>, with the app in it.
+            app "baredeck-#{version}-#{arch}-apple-darwin/BareDeck.app"
             binary "#{appdir}/BareDeck.app/Contents/MacOS/baredeck"
 
             # An upgrade quits the running BareDeck and opens the new one.
@@ -92,6 +93,13 @@ jobs:
             homepage "https://github.com/DivMode/baredeck"
             license any_of: ["MIT", "Apache-2.0"]
 
+            depends_on :linux
+
+            # A macOS install from before the cask is told where BareDeck went.
+            on_macos do
+              disable! date: "2026-12-06", because: "is a cask on macOS", replacement_cask: "divmode/tap/baredeck"
+            end
+
             on_arm do
               url "$url-aarch64-unknown-linux-gnu.tar.gz"
               sha256 "$linux_arm"
@@ -100,8 +108,6 @@ jobs:
               url "$url-x86_64-unknown-linux-gnu.tar.gz"
               sha256 "$linux_intel"
             end
-
-            depends_on :linux
 
             def install
               bin.install "baredeck"

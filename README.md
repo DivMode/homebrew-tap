@@ -25,10 +25,18 @@ Before BareDeck 0.6.1's cask, macOS installed BareDeck as a formula, which kept
 `BareDeck.app` inside Homebrew's prefix, out of sight of Finder, Launchpad and
 Spotlight. Switch once:
 
-```sh
-brew uninstall --formula baredeck
-brew install --cask divmode/tap/baredeck
-```
+1. Quit BareDeck from its menu bar icon. If you copied the app into
+   `~/Applications`, as the formula suggested, delete that copy.
+2. Switch:
 
-Then open BareDeck from Applications. It points its login item at the new app
-by itself.
+   ```sh
+   brew uninstall --formula baredeck
+   brew install --cask divmode/tap/baredeck
+   ```
+
+3. Open BareDeck from Applications. It points its login item at the new app
+   by itself.
+
+To remove BareDeck with its login item, use
+`brew uninstall --zap --cask baredeck`; a plain uninstall leaves the login item
+behind.
