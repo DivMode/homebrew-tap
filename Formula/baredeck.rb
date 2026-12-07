@@ -12,13 +12,15 @@ class Baredeck < Formula
     disable! date: "2026-12-06", because: "is a cask on macOS", replacement_cask: "divmode/tap/baredeck"
   end
 
-  on_arm do
-    url "https://github.com/DivMode/baredeck/releases/download/v0.6.1/baredeck-0.6.1-aarch64-unknown-linux-gnu.tar.gz"
-    sha256 "a2f31b5cf128483d9541f3e744e4c1ce535bd74f768ba84c7b2cb6766fff0d65"
-  end
-  on_intel do
-    url "https://github.com/DivMode/baredeck/releases/download/v0.6.1/baredeck-0.6.1-x86_64-unknown-linux-gnu.tar.gz"
-    sha256 "26f77d5800cc0070d63d3d8e7e83d3953db936f88d459d365f2efbd87d0a5926"
+  on_linux do
+    on_arm do
+      url "https://github.com/DivMode/baredeck/releases/download/v0.6.1/baredeck-0.6.1-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "a2f31b5cf128483d9541f3e744e4c1ce535bd74f768ba84c7b2cb6766fff0d65"
+    end
+    on_intel do
+      url "https://github.com/DivMode/baredeck/releases/download/v0.6.1/baredeck-0.6.1-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "26f77d5800cc0070d63d3d8e7e83d3953db936f88d459d365f2efbd87d0a5926"
+    end
   end
 
   def install
