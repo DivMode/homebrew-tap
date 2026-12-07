@@ -122,6 +122,9 @@ jobs:
 
             def install
               bin.install "baredeck"
+              # BareDeck's own plugins, which it installs into the plugins folder
+              # when it opens. Archives from before BareDeck shipped them have none.
+              pkgshare.install "plugins" if File.directory?("plugins")
             end
 
             test do
@@ -179,4 +182,13 @@ jobs:
           brew audit --formula divmode/tap/baredeck
           brew install divmode/tap/baredeck
           brew test divmode/tap/baredeck
+          # When the archive carries plugins, the formula installs each one's
+          # folder, with its program, where BareDeck looks for them.
+          archive=$(brew --cache divmode/tap/baredeck)
+          test -f "$archive"
+          if tar -tzf "$archive" | grep -q "/plugins/.*\.sdPlugin/manifest\.json$"; then
+            plugins="$(brew --prefix baredeck)/share/baredeck/plugins"
+            ls "$plugins"/*.sdPlugin/manifest.json
+            test -n "$(find "$plugins" -path "*/bin/*" -type f -perm -u+x)"
+          fi
           baredeck --help
