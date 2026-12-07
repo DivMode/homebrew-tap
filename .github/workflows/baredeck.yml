@@ -1,9 +1,16 @@
 name: baredeck
 
-# Writes Formula/baredeck.rb from the latest DivMode/baredeck release (its
-# binaries and sha256sums.txt), commits it with this repository's own token,
-# then installs and tests it on fresh macOS and Linux runners. Nothing
-# outside this repository can write here, and no secret is stored.
+# Writes Casks/baredeck.rb (macOS) and Formula/baredeck.rb (Linux) from the
+# latest DivMode/baredeck release (its archives and sha256sums.txt), commits
+# them with this repository's own token, then installs and tests them on fresh
+# macOS and Linux runners. Nothing outside this repository can write here, and
+# no secret is stored.
+#
+# macOS gets a cask because BareDeck is an app: a cask puts BareDeck.app in
+# /Applications, where Finder, Launchpad, Spotlight and other launchers list
+# it, and replaces it there on upgrade. A formula keeps an app in its keg under
+# the Homebrew prefix, which none of them look in. Linux has no app bundle, so
+# it keeps the formula.
 on:
   schedule:
     - cron: "17 * * * *"
@@ -25,13 +32,13 @@ jobs:
     permissions:
       contents: write
     outputs:
-      changed: ${{ steps.formula.outputs.changed }}
+      changed: ${{ steps.write.outputs.changed }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Formula from the latest release
-        id: formula
+      - name: Cask and formula from the latest release
+        id: write
         run: |
           tag=$(gh release view --repo DivMode/baredeck --json tagName --jq .tagName)
           version=${tag#v}
@@ -47,59 +54,63 @@ jobs:
           mac_intel=$(sum x86_64-apple-darwin)
           linux_arm=$(sum aarch64-unknown-linux-gnu)
           linux_intel=$(sum x86_64-unknown-linux-gnu)
-          mkdir -p Formula
+          mkdir -p Casks Formula
+          # The unquoted heredoc expands only $-variables, so Ruby's #{...} reaches the cask.
+          cat > Casks/baredeck.rb <<EOF
+          # Written by .github/workflows/baredeck.yml from the $tag release; edit the workflow, not this file.
+          cask "baredeck" do
+            arch arm: "aarch64", intel: "x86_64"
+
+            version "$version"
+            sha256 arm:   "$mac_arm",
+                   intel: "$mac_intel"
+
+            url "https://github.com/DivMode/baredeck/releases/download/v#{version}/baredeck-#{version}-#{arch}-apple-darwin.tar.gz"
+            name "BareDeck"
+            desc "Live T3 Code state on a Stream Deck MK.2"
+            homepage "https://github.com/DivMode/baredeck"
+
+            depends_on :macos
+
+            # The archive holds one folder, baredeck-<version>-<target>, with the app in it.
+            app "baredeck-#{version}-#{arch}-apple-darwin/BareDeck.app"
+            binary "#{appdir}/BareDeck.app/Contents/MacOS/baredeck"
+
+            # An upgrade quits the running BareDeck and opens the new one.
+            uninstall quit: "io.github.divmode.baredeck"
+
+            # The login item BareDeck writes when "Start when I log in" is on.
+            # Only zap removes it: the uninstall that runs during an upgrade
+            # must leave it, and BareDeck rewrites it for the app it runs as.
+            zap launchctl: "io.github.divmode.baredeck"
+          end
+          EOF
           cat > Formula/baredeck.rb <<EOF
           # Written by .github/workflows/baredeck.yml from the $tag release; edit the workflow, not this file.
+          # On macOS BareDeck is the cask: brew install --cask divmode/tap/baredeck
           class Baredeck < Formula
             desc "Live T3 Code state on a Stream Deck MK.2"
             homepage "https://github.com/DivMode/baredeck"
             license any_of: ["MIT", "Apache-2.0"]
 
+            depends_on :linux
+
+            # A macOS install from before the cask is told where BareDeck went.
             on_macos do
-              on_arm do
-                url "$url-aarch64-apple-darwin.tar.gz"
-                sha256 "$mac_arm"
-              end
-              on_intel do
-                url "$url-x86_64-apple-darwin.tar.gz"
-                sha256 "$mac_intel"
-              end
+              disable! date: "2026-12-06", because: "is a cask on macOS", replacement_cask: "divmode/tap/baredeck"
             end
 
-            on_linux do
-              on_arm do
-                url "$url-aarch64-unknown-linux-gnu.tar.gz"
-                sha256 "$linux_arm"
-              end
-              on_intel do
-                url "$url-x86_64-unknown-linux-gnu.tar.gz"
-                sha256 "$linux_intel"
-              end
+            on_arm do
+              url "$url-aarch64-unknown-linux-gnu.tar.gz"
+              sha256 "$linux_arm"
+            end
+            on_intel do
+              url "$url-x86_64-unknown-linux-gnu.tar.gz"
+              sha256 "$linux_intel"
             end
 
-            # From v0.2.0 the macOS archives hold the app (BareDeck.app from
-            # v0.2.1), and the command is the program inside it; earlier
-            # archives and Linux hold the bare program. The app keeps the name
-            # it has in the archive.
             def install
-              app = Dir["*.app"].first
-              if app
-                prefix.install app
-                bin.install_symlink prefix/app/"Contents/MacOS/baredeck"
-              else
-                bin.install "baredeck"
-              end
-            end
-
-            def caveats
-              app = opt_prefix.glob("*.app").first
-              return unless app
-
-              <<~EOS
-                Spotlight and Launchpad do not list a linked app. To find
-                BareDeck there, copy it, again after each upgrade:
-                  ditto "#{app}" ~/Applications/#{File.basename(app)}
-              EOS
+              bin.install "baredeck"
             end
 
             test do
@@ -107,7 +118,7 @@ jobs:
             end
           end
           EOF
-          git add Formula/baredeck.rb
+          git add Casks/baredeck.rb Formula/baredeck.rb
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -135,17 +146,26 @@ jobs:
           sudo apt-get update && sudo apt-get install --yes --no-install-recommends
           libudev1 libxkbcommon0 libxkbcommon-x11-0 libxcb1 libx11-xcb1
           libwayland-client0 libfontconfig1 libvulkan1
-      - name: Install and test from the tap
+      - name: Install and test the cask
+        if: runner.os == 'macOS'
         run: |
-          # Homebrew is on PATH on macOS runners; Ubuntu runners have it, off PATH.
-          if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
-            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-          fi
-          # Homebrew loads formulae only from official or trusted taps; users run the same.
+          # Homebrew loads casks only from official or trusted taps; users run the same.
+          brew trust --tap divmode/tap
+          brew tap divmode/tap
+          brew audit --cask divmode/tap/baredeck
+          brew install --cask divmode/tap/baredeck
+          test -x /Applications/BareDeck.app/Contents/MacOS/baredeck
+          version=$(brew info --cask --json=v2 divmode/tap/baredeck | jq -r '.casks[0].version')
+          baredeck --version | grep -F "$version"
+          baredeck --help
+      - name: Install and test the formula
+        if: runner.os == 'Linux'
+        run: |
+          # Homebrew is on Ubuntu runners, off PATH.
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
           brew trust --tap divmode/tap
           brew tap divmode/tap
           brew audit --formula divmode/tap/baredeck
           brew install divmode/tap/baredeck
           brew test divmode/tap/baredeck
           baredeck --help
-          ls "$(brew --prefix divmode/tap/baredeck)"
