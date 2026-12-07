@@ -34,6 +34,9 @@ class Baredeck < Formula
 
   def install
     bin.install "baredeck"
+    # BareDeck's own plugins, which it installs into the plugins folder
+    # when it opens. Archives from before BareDeck shipped them have none.
+    pkgshare.install "plugins" if File.directory?("plugins")
   end
 
   test do
