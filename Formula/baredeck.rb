@@ -1,4 +1,4 @@
-# Written by .github/workflows/baredeck.yml from the v0.7.2 release; edit the workflow, not this file.
+# Written by .github/workflows/baredeck.yml from the v0.7.3 release; edit the workflow, not this file.
 # On macOS BareDeck is the cask: brew install --cask divmode/tap/baredeck
 class Baredeck < Formula
   desc "Live T3 Code state on a Stream Deck MK.2"
@@ -12,23 +12,23 @@ class Baredeck < Formula
     disable! date: "2026-12-06", because: "is a cask on macOS", replacement_cask: "divmode/tap/baredeck"
 
     on_arm do
-      url "https://github.com/DivMode/baredeck/releases/download/v0.7.2/baredeck-0.7.2-aarch64-apple-darwin.tar.gz"
-      sha256 "ca25f3c93328b61939e5c6b0d295f76c56eaaa72ff80008eb68e9dc76ec0ee6a"
+      url "https://github.com/DivMode/baredeck/releases/download/v0.7.3/baredeck-0.7.3-aarch64-apple-darwin.tar.gz"
+      sha256 "0eefd7b894e526153415d07a53823a22b81c7aefc948cee4ed26b78d591a75b8"
     end
     on_intel do
-      url "https://github.com/DivMode/baredeck/releases/download/v0.7.2/baredeck-0.7.2-x86_64-apple-darwin.tar.gz"
-      sha256 "96a382d6acc5889a6b219c6a29b3add12439e92e2e79159201f353c380bf8fbc"
+      url "https://github.com/DivMode/baredeck/releases/download/v0.7.3/baredeck-0.7.3-x86_64-apple-darwin.tar.gz"
+      sha256 "51e15dfdcf53daf99650bdf77ce12f2c110cc0fb5b51bdc600f7754c43325ca0"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/DivMode/baredeck/releases/download/v0.7.2/baredeck-0.7.2-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "b0c492cabe7ab8219936c2812a7d611839ef19b58b0293e2bbee20f9e1455c93"
+      url "https://github.com/DivMode/baredeck/releases/download/v0.7.3/baredeck-0.7.3-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "95227fff23507f1ca0c6619572cb4a0a244ac91922615bca3fff0b19c0953e07"
     end
     on_intel do
-      url "https://github.com/DivMode/baredeck/releases/download/v0.7.2/baredeck-0.7.2-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "b0284d1779e30bdbd2e8d45bd777dd56510d0196b3a5b434204c31caaa52b131"
+      url "https://github.com/DivMode/baredeck/releases/download/v0.7.3/baredeck-0.7.3-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "c7049da35c85f447d7ece2d49787147f4f894c1ca60122503649c5f5a399b48c"
     end
   end
 
