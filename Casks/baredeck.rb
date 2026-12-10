@@ -1,10 +1,10 @@
-# Written by .github/workflows/baredeck.yml from the v0.7.9 release; edit the workflow, not this file.
+# Written by .github/workflows/baredeck.yml from the v0.7.10 release; edit the workflow, not this file.
 cask "baredeck" do
   arch arm: "aarch64", intel: "x86_64"
 
-  version "0.7.9"
-  sha256 arm:   "fa1a87c1be6a7eacd08afbc07de369ca0bccd7ec58cacdb4bdc41c754dd58595",
-         intel: "6127f299491837202bd067918b137be6924816c47736782c0fafc95377159000"
+  version "0.7.10"
+  sha256 arm:   "c726293d11176d251dd85fd81aef99b21a7299beec1893ee1ee9ab3677e593e5",
+         intel: "4abfe9710b59a6864e59795e7f1a0ef228d10375f8db44859f8d01ef9a95e501"
 
   url "https://github.com/DivMode/baredeck/releases/download/v#{version}/baredeck-#{version}-#{arch}-apple-darwin.tar.gz"
   name "BareDeck"
